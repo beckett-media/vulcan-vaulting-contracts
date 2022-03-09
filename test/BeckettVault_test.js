@@ -1,17 +1,17 @@
-const BeckettVault = artifacts.require('BeckettVault');
+const BeckettVaultCollection = artifacts.require('BeckettVaultCollection');
 
 const { shouldSupportInterfaces } = require('./helpers/SupportsInterface.behavior');
 const { expectRevert, expectEvent, constants } = require('@openzeppelin/test-helpers');
 
-contract('BeckettVault', function () {
+contract('BeckettVaultCollection', function () {
   const name = 'Beckett Vault';
   const symbol = 'bVAULT';
 
   beforeEach(async () => {
-    await deployments.fixture(['vault']);
-    let deployment = await deployments.get('BeckettVault');
+    await deployments.fixture(['vault_collection']);
+    let deployment = await deployments.get('BeckettVaultCollection');
 
-    this.token = await BeckettVault.at(deployment.address);
+    this.token = await BeckettVaultCollection.at(deployment.address);
   });
 
   // check interfaces support
@@ -73,7 +73,7 @@ contract('BeckettVault', function () {
     it('can upgrade with right account', async () => {
       const { deployer } = await getNamedAccounts();
 
-      const newImplementation = await BeckettVault.new();
+      const newImplementation = await BeckettVaultCollection.new();
 
       const tx = await this.token.upgradeTo(newImplementation.address, { from: deployer });
 

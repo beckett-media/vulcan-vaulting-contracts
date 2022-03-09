@@ -9,9 +9,9 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/utils/CountersUpgradeable.sol";
 
 /**
- * @title The Vault contract, representing the stored assets
+ * @title The Vault collection contract, representing the stored assets
  */
-contract BeckettVault is
+contract BeckettVaultCollection is
     Initializable,
     ERC721Upgradeable,
     ERC721URIStorageUpgradeable,

@@ -3,7 +3,7 @@ module.exports = async ({ getNamedAccounts, deployments }) => {
   const { deployer } = await getNamedAccounts();
 
   // this contract is upgradeable through uups (EIP-1822)
-  await deploy('BeckettVault', {
+  await deploy('BeckettVaultCollection', {
     from: deployer,
     proxy: {
       proxyContract: 'UUPSProxy',
@@ -19,4 +19,4 @@ module.exports = async ({ getNamedAccounts, deployments }) => {
   });
 };
 
-module.exports.tags = ['vault'];
+module.exports.tags = ['vault_collection'];
