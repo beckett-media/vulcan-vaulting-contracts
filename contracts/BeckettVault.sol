@@ -82,7 +82,7 @@ contract BeckettVault is
         override(ERC721Upgradeable, ERC721URIStorageUpgradeable)
         returns (string memory)
     {
-        return super.tokenURI(tokenId_);
+        return ERC721URIStorageUpgradeable.tokenURI(tokenId_);
     }
 
     function supportsInterface(bytes4 interfaceId_)

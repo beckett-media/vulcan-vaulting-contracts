@@ -8,8 +8,6 @@ require('solidity-coverage');
 require('hardhat-gas-reporter');
 require('hardhat-contract-sizer');
 require('hardhat-deploy');
-require('./tasks/whitelist');
-require('./tasks/verify');
 
 require('dotenv').config();
 
