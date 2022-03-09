@@ -43,7 +43,7 @@ contract BeckettVaultCollection is
     }
 
     function _baseURI() internal pure override returns (string memory) {
-        return "ipfs://";
+        return "";
     }
 
     /**

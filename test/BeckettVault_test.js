@@ -28,7 +28,7 @@ contract('BeckettVaultCollection', function () {
   });
 
   describe('token URI', () => {
-    const baseURI = 'ipfs://';
+    const baseURI = '';
     const sampleUri = 'mytoken.ipfs';
     const firstTokenId = 1;
 
@@ -41,7 +41,7 @@ contract('BeckettVaultCollection', function () {
       const { deployer } = await getNamedAccounts();
 
       await this.token.safeMint(deployer, '');
-      expect(await this.token.tokenURI(2)).to.be.equal(baseURI + '2');
+      expect(await this.token.tokenURI(2)).to.be.equal(baseURI);
     });
 
     it('reverts when queried for non existent token id', async () => {

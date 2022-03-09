@@ -43,7 +43,7 @@ module.exports = {
     },
   },
   upgradeable: {
-    uups: ['PodManager'],
+    uups: ['BeckettVaultCollection'],
   },
   tenderly: {
     project: TENDERLY_PROJECT,
