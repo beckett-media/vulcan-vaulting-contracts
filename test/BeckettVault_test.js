@@ -34,13 +34,13 @@ contract('BeckettVaultCollection', function () {
 
     beforeEach(async () => {
       const { deployer } = await getNamedAccounts();
-      await this.token.safeMint(deployer, sampleUri);
+      await this.token.safeMint(deployer, firstTokenId, sampleUri);
     });
 
     it('it is base plus token id by default', async () => {
       const { deployer } = await getNamedAccounts();
 
-      await this.token.safeMint(deployer, '');
+      await this.token.safeMint(deployer, 2, '');
       expect(await this.token.tokenURI(2)).to.be.equal(baseURI);
     });
 

@@ -6,7 +6,6 @@ import "@openzeppelin/contracts-upgradeable/token/ERC721/extensions/ERC721URISto
 import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
-import "@openzeppelin/contracts-upgradeable/utils/CountersUpgradeable.sol";
 
 /**
  * @title The Vault collection contract, representing the stored assets
@@ -18,12 +17,11 @@ contract BeckettVaultCollection is
     AccessControlUpgradeable,
     UUPSUpgradeable
 {
-    using CountersUpgradeable for CountersUpgradeable.Counter;
-
-    CountersUpgradeable.Counter private _tokenIdCounter;
-
     bytes32 public constant OPERATOR_ROLE = keccak256("OPERATOR_ROLE");
     bytes32 public constant UPGRADER_ROLE = keccak256("UPGRADER_ROLE");
+
+    /// @notice the owner of the collection (only for OpenSea integration purpose)
+    address public owner;
 
     /**
      * @dev The initializer modifier is to avoid someone initializing
@@ -32,6 +30,8 @@ contract BeckettVaultCollection is
     constructor() initializer {}
 
     function initialize() public initializer {
+        owner = msg.sender;
+
         __ERC721_init("Beckett Vault", "bVAULT");
         __ERC721URIStorage_init();
         __AccessControl_init();
@@ -49,15 +49,18 @@ contract BeckettVaultCollection is
     /**
      * @notice Mints a new token
      * @param to_ The receiver
+     * @param tokenId_ The Id to mint
      * @param uri_ The URI of the minted token
      */
-    function safeMint(address to_, string memory uri_) public onlyRole(OPERATOR_ROLE) {
-        // start token ids at one (zero is for non-existent logic)
-        _tokenIdCounter.increment();
-        uint256 tokenId = _tokenIdCounter.current();
+    function safeMint(
+        address to_,
+        uint256 tokenId_,
+        string memory uri_
+    ) public onlyRole(OPERATOR_ROLE) {
+        require(tokenId_ > 0, "Zero reserved for integrations");
 
-        _safeMint(to_, tokenId);
-        _setTokenURI(tokenId, uri_);
+        _safeMint(to_, tokenId_);
+        _setTokenURI(tokenId_, uri_);
     }
 
     /**
