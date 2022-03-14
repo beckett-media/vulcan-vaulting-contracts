@@ -17,6 +17,8 @@ contract BeckettVaultCollection is
     AccessControlUpgradeable,
     UUPSUpgradeable
 {
+    /* solhint-disable no-empty-blocks */
+
     bytes32 public constant OPERATOR_ROLE = keccak256("OPERATOR_ROLE");
     bytes32 public constant UPGRADER_ROLE = keccak256("UPGRADER_ROLE");
 
@@ -68,8 +70,6 @@ contract BeckettVaultCollection is
      * @param tokenId_ The id of the token to burn
      */
     function burn(uint256 tokenId_) public onlyRole(OPERATOR_ROLE) {
-        //solhint-disable-next-line max-line-length
-
         _burn(tokenId_);
     }
 
