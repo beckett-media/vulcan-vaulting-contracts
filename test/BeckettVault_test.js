@@ -8,7 +8,7 @@ contract('BeckettVaultCollection', function () {
   const symbol = 'bVAULT';
 
   beforeEach(async () => {
-    await deployments.fixture(['vault_collection']);
+    await deployments.fixture(['retrieval_manager']);
     let deployment = await deployments.get('BeckettVaultCollection');
 
     this.token = await BeckettVaultCollection.at(deployment.address);
@@ -52,12 +52,6 @@ contract('BeckettVaultCollection', function () {
     it('base URI is added as a prefix to the token URI', async () => {
       expect(await this.token.tokenURI(firstTokenId)).to.be.equal(baseURI + sampleUri);
     });
-
-    it('tokens can be burnt ', async () => {
-      await this.token.burn(firstTokenId);
-
-      await expectRevert(this.token.tokenURI(firstTokenId), 'ERC721URIStorage: URI query for nonexistent token');
-    });
   });
 
   describe('upgrade', () => {
@@ -73,7 +67,7 @@ contract('BeckettVaultCollection', function () {
     it('can upgrade with right account', async () => {
       const { deployer } = await getNamedAccounts();
 
-      const newImplementation = await BeckettVaultCollection.new();
+      const newImplementation = await BeckettVaultCollection.new(deployer);
 
       const tx = await this.token.upgradeTo(newImplementation.address, { from: deployer });
 
