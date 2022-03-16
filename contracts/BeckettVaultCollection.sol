@@ -6,6 +6,7 @@ import "@openzeppelin/contracts-upgradeable/token/ERC721/extensions/ERC721URISto
 import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/metatx/ERC2771ContextUpgradeable.sol";
 
 /**
  * @title The Vault collection contract, representing the stored assets
@@ -15,7 +16,8 @@ contract BeckettVaultCollection is
     ERC721Upgradeable,
     ERC721URIStorageUpgradeable,
     AccessControlUpgradeable,
-    UUPSUpgradeable
+    UUPSUpgradeable,
+    ERC2771ContextUpgradeable
 {
     /* solhint-disable no-empty-blocks */
 
@@ -29,19 +31,19 @@ contract BeckettVaultCollection is
      * @dev The initializer modifier is to avoid someone initializing
      *      the implementation contract after deployment (proxy patterns)
      */
-    constructor() initializer {}
+    constructor(address trustedForwarder_) ERC2771ContextUpgradeable(trustedForwarder_) initializer {}
 
     function initialize() public initializer {
-        owner = msg.sender;
+        owner = _msgSender();
 
         __ERC721_init("Beckett Vault", "bVAULT");
         __ERC721URIStorage_init();
         __AccessControl_init();
         __UUPSUpgradeable_init();
 
-        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
-        _grantRole(OPERATOR_ROLE, msg.sender);
-        _grantRole(UPGRADER_ROLE, msg.sender);
+        _grantRole(DEFAULT_ADMIN_ROLE, _msgSender());
+        _grantRole(OPERATOR_ROLE, _msgSender());
+        _grantRole(UPGRADER_ROLE, _msgSender());
     }
 
     function _baseURI() internal pure override returns (string memory) {
@@ -86,6 +88,26 @@ contract BeckettVaultCollection is
         returns (string memory)
     {
         return ERC721URIStorageUpgradeable.tokenURI(tokenId_);
+    }
+
+    function _msgSender()
+        internal
+        view
+        virtual
+        override(ContextUpgradeable, ERC2771ContextUpgradeable)
+        returns (address sender)
+    {
+        return ERC2771ContextUpgradeable._msgSender();
+    }
+
+    function _msgData()
+        internal
+        view
+        virtual
+        override(ContextUpgradeable, ERC2771ContextUpgradeable)
+        returns (bytes calldata)
+    {
+        return ERC2771ContextUpgradeable._msgData();
     }
 
     function supportsInterface(bytes4 interfaceId_)
