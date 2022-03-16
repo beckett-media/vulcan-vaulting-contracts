@@ -7,6 +7,7 @@ import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol"
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/metatx/ERC2771ContextUpgradeable.sol";
+import "./BeckettVaultCollection.sol";
 
 /**
  * @title The contract handling the retrieval of assets
@@ -22,11 +23,22 @@ contract RetrievalManager is
     bytes32 public constant OPERATOR_ROLE = keccak256("OPERATOR_ROLE");
     bytes32 public constant UPGRADER_ROLE = keccak256("UPGRADER_ROLE");
 
+    /// @dev The BeckettVaultCollection contract
+    BeckettVaultCollection private immutable _vault;
+
     /**
      * @dev The initializer modifier is to avoid someone initializing
      *      the implementation contract after deployment (proxy patterns)
      */
-    constructor(address trustedForwarder_) ERC2771ContextUpgradeable(trustedForwarder_) initializer {}
+    constructor(address trustedForwarder_, address vaultAddress_)
+        ERC2771ContextUpgradeable(trustedForwarder_)
+        initializer
+    {
+        require(trustedForwarder_ != address(0), "Forwarder required");
+        require(vaultAddress_ != address(0), "Vault required");
+
+        _vault = BeckettVaultCollection(vaultAddress_);
+    }
 
     function initialize() public initializer {
         __AccessControl_init();
@@ -35,6 +47,18 @@ contract RetrievalManager is
         _grantRole(DEFAULT_ADMIN_ROLE, _msgSender());
         _grantRole(OPERATOR_ROLE, _msgSender());
         _grantRole(UPGRADER_ROLE, _msgSender());
+    }
+
+    /**
+     * @notice Burns `tokenId`
+     * @dev Must be called just before sending the Asset back
+     * @param tokenId_ The id of the token to burn in the vault
+     */
+    function burn(uint256 tokenId_) public onlyRole(OPERATOR_ROLE) {
+        // Only tokens owned by this contract can be burned
+        require(_vault.ownerOf(tokenId_) == address(this), "Token not locked");
+
+        _vault.burn(tokenId_);
     }
 
     function _msgSender()

@@ -2,21 +2,19 @@ module.exports = async ({ getNamedAccounts, deployments }) => {
   const { deploy } = deployments;
   const { deployer } = await getNamedAccounts();
 
+  // get previously deployed contracts
+  const forwarder = await ethers.getContract('MinimalForwarder');
+
   // this contract is upgradeable through uups (EIP-1822)
   await deploy('BeckettVaultCollection', {
     from: deployer,
     proxy: {
       proxyContract: 'UUPSProxy',
-      execute: {
-        init: {
-          methodName: 'initialize',
-          args: [],
-        },
-      },
     },
     log: true,
-    args: [],
+    args: [forwarder.address],
   });
 };
 
 module.exports.tags = ['vault_collection'];
+module.exports.dependencies = ['trusted_forwarder'];

@@ -24,16 +24,32 @@ contract BeckettVaultCollection is
     bytes32 public constant OPERATOR_ROLE = keccak256("OPERATOR_ROLE");
     bytes32 public constant UPGRADER_ROLE = keccak256("UPGRADER_ROLE");
 
-    /// @notice the owner of the collection (only for OpenSea integration purpose)
+    /// @notice The owner of the collection (only for OpenSea integration purpose)
     address public owner;
+
+    /// @dev The address of the RetrievalManager
+    address private _retrievalManager;
+
+    /**
+     * @dev Modifier to make method signature more explicit
+     */
+    modifier onlyRetrievalManager() {
+        require(msg.sender == _retrievalManager, "Only RetrievalManager allowed");
+        _;
+    }
 
     /**
      * @dev The initializer modifier is to avoid someone initializing
      *      the implementation contract after deployment (proxy patterns)
      */
-    constructor(address trustedForwarder_) ERC2771ContextUpgradeable(trustedForwarder_) initializer {}
+    constructor(address trustedForwarder_) ERC2771ContextUpgradeable(trustedForwarder_) initializer {
+        require(trustedForwarder_ != address(0), "Forwarder required");
+    }
 
-    function initialize() public initializer {
+    function initialize(address retrievalManager_) public initializer {
+        require(retrievalManager_ != address(0), "Retrieval manager required");
+
+        _retrievalManager = retrievalManager_;
         owner = _msgSender();
 
         __ERC721_init("Beckett Vault", "bVAULT");
@@ -60,7 +76,7 @@ contract BeckettVaultCollection is
         address to_,
         uint256 tokenId_,
         string memory uri_
-    ) public onlyRole(OPERATOR_ROLE) {
+    ) external onlyRole(OPERATOR_ROLE) {
         require(tokenId_ > 0, "Zero reserved for integrations");
 
         _safeMint(to_, tokenId_);
@@ -69,9 +85,10 @@ contract BeckettVaultCollection is
 
     /**
      * @notice Burns `tokenId`
+     * @dev Only callable from RetrievalManager
      * @param tokenId_ The id of the token to burn
      */
-    function burn(uint256 tokenId_) public onlyRole(OPERATOR_ROLE) {
+    function burn(uint256 tokenId_) public onlyRetrievalManager {
         _burn(tokenId_);
     }
 
