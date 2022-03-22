@@ -8,12 +8,14 @@ require('solidity-coverage');
 require('hardhat-gas-reporter');
 require('hardhat-contract-sizer');
 require('hardhat-deploy');
+require('./tasks/mint');
 
 require('dotenv').config();
 
 const MNEMONIC = process.env.MNEMONIC;
 const PRIVATE_KEY = process.env.PRIVATE_KEY;
 const MUMBAI_RPC_URL = process.env.MUMBAI_RPC_URL;
+const POLYGON_RPC_URL = process.env.POLYGON_RPC_URL;
 const INFURA_API_KEY = process.env.INFURA_API_KEY;
 const TENDERLY_PROJECT = process.env.TENDERLY_PROJECT;
 const TENDERLY_USERNAME = process.env.TENDERLY_USERNAME;
@@ -41,9 +43,14 @@ module.exports = {
       accounts: [PRIVATE_KEY],
       tags: ['testnet'],
     },
+    polygon: {
+      url: POLYGON_RPC_URL,
+      accounts: [PRIVATE_KEY],
+      tags: ['mainnet'],
+    },
   },
   upgradeable: {
-    uups: ['BeckettVaultCollection'],
+    uups: ['BeckettVaultCollection', 'RetrievalManager'],
   },
   tenderly: {
     project: TENDERLY_PROJECT,

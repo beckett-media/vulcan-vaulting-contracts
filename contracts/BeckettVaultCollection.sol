@@ -7,6 +7,7 @@ import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol"
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/metatx/ERC2771ContextUpgradeable.sol";
+import "./extensions/NativeMetaTransaction.sol";
 
 /**
  * @title The Vault collection contract, representing the stored assets
@@ -17,7 +18,8 @@ contract BeckettVaultCollection is
     ERC721URIStorageUpgradeable,
     AccessControlUpgradeable,
     UUPSUpgradeable,
-    ERC2771ContextUpgradeable
+    ERC2771ContextUpgradeable,
+    NativeMetaTransaction
 {
     /* solhint-disable no-empty-blocks */
 
@@ -53,6 +55,7 @@ contract BeckettVaultCollection is
         owner = _msgSender();
 
         __ERC721_init("Beckett Vault", "bVAULT");
+        __EIP712_init("Beckett Vault");
         __ERC721URIStorage_init();
         __AccessControl_init();
         __UUPSUpgradeable_init();
@@ -114,7 +117,18 @@ contract BeckettVaultCollection is
         override(ContextUpgradeable, ERC2771ContextUpgradeable)
         returns (address sender)
     {
-        return ERC2771ContextUpgradeable._msgSender();
+        if (msg.sender == address(this)) {
+            bytes memory array = msg.data;
+            uint256 index = msg.data.length;
+
+            // solhint-disable-next-line no-inline-assembly
+            assembly {
+                // load the 32 bytes word from memory with the address on the lower 20 bytes, and mask those.
+                sender := and(mload(add(array, index)), 0xffffffffffffffffffffffffffffffffffffffff)
+            }
+        } else {
+            return ERC2771ContextUpgradeable._msgSender();
+        }
     }
 
     function _msgData()
@@ -125,6 +139,24 @@ contract BeckettVaultCollection is
         returns (bytes calldata)
     {
         return ERC2771ContextUpgradeable._msgData();
+    }
+
+    /**
+     * Override isApprovedForAll to auto-approve OS's proxy contract
+     */
+    function isApprovedForAll(address _owner, address _operator)
+        public
+        view
+        override
+        returns (bool isOperator)
+    {
+        // if OpenSea's ERC721 Proxy Address is detected, auto-return true
+        if (_operator == address(0x58807baD0B376efc12F5AD86aAc70E78ed67deaE)) {
+            return true;
+        }
+
+        // otherwise, use the default ERC721.isApprovedForAll()
+        return super.isApprovedForAll(_owner, _operator);
     }
 
     function supportsInterface(bytes4 interfaceId_)
