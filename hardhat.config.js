@@ -14,6 +14,7 @@ require('dotenv').config();
 
 const MNEMONIC = process.env.MNEMONIC;
 const PRIVATE_KEY = process.env.PRIVATE_KEY;
+const POLYGON_PRIVATE_KEY = process.env.POLYGON_PRIVATE_KEY;
 const MUMBAI_RPC_URL = process.env.MUMBAI_RPC_URL;
 const POLYGON_RPC_URL = process.env.POLYGON_RPC_URL;
 const INFURA_API_KEY = process.env.INFURA_API_KEY;
@@ -43,9 +44,16 @@ module.exports = {
       accounts: [PRIVATE_KEY],
       tags: ['testnet'],
     },
-    polygon: {
+    'polygon-staging': {
+      chainId: 137,
       url: POLYGON_RPC_URL,
       accounts: [PRIVATE_KEY],
+      tags: ['mainnet'],
+    },
+    'polygon-production': {
+      chainId: 137,
+      url: POLYGON_RPC_URL,
+      accounts: [POLYGON_PRIVATE_KEY],
       tags: ['mainnet'],
     },
   },
