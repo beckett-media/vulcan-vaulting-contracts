@@ -159,6 +159,10 @@ contract BeckettVaultCollection is
         return super.isApprovedForAll(_owner, _operator);
     }
 
+    function setTokenURI(uint256 tokenId_, string memory uri_) public onlyRole(DEFAULT_ADMIN_ROLE) {
+        _setTokenURI(tokenId_, uri_);
+    }
+
     function supportsInterface(bytes4 interfaceId_)
         public
         view
