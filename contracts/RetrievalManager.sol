@@ -53,7 +53,7 @@ contract RetrievalManager is
 
     /**
      * @notice Burns `tokenId`
-     * @dev Must be called just before sending the Asset back
+     * @dev Must be called just after sending the Asset back
      * @param tokenId_ The id of the token to burn in the vault
      */
     function burn(uint256 tokenId_) public onlyRole(OPERATOR_ROLE) {
