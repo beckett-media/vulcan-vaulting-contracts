@@ -32,6 +32,9 @@ contract BeckettVaultCollection is
     /// @dev The address of the RetrievalManager
     address private _retrievalManager;
 
+    /// @dev A mapping to avoid minting the same id twice after burn
+    mapping(uint256 => bool) private _idUsed;
+
     /**
      * @dev Modifier to make method signature more explicit
      */
@@ -80,7 +83,11 @@ contract BeckettVaultCollection is
         uint256 tokenId_,
         string memory uri_
     ) external onlyRole(OPERATOR_ROLE) {
+        require(!_idUsed[tokenId_], "Attempt to reuse an Id");
         require(tokenId_ > 0, "Zero reserved for integrations");
+
+        // mark the Id as used
+        _idUsed[tokenId_] = true;
 
         _safeMint(to_, tokenId_);
         _setTokenURI(tokenId_, uri_);
@@ -157,10 +164,6 @@ contract BeckettVaultCollection is
 
         // otherwise, use the default ERC721.isApprovedForAll()
         return super.isApprovedForAll(_owner, _operator);
-    }
-
-    function setTokenURI(uint256 tokenId_, string memory uri_) public onlyRole(DEFAULT_ADMIN_ROLE) {
-        _setTokenURI(tokenId_, uri_);
     }
 
     function supportsInterface(bytes4 interfaceId_)
