@@ -33,7 +33,7 @@ contract BeckettVaultCollection is
     address private _retrievalManager;
 
     /// @dev A mapping to avoid minting the same id twice after burn
-    mapping(uint256 => bool) private _idUsed;
+    mapping(uint256 => bool) private _isIdUsed;
 
     /**
      * @dev Modifier to make method signature more explicit
@@ -83,11 +83,11 @@ contract BeckettVaultCollection is
         uint256 tokenId_,
         string memory uri_
     ) external onlyRole(OPERATOR_ROLE) {
-        require(!_idUsed[tokenId_], "Attempt to reuse an Id");
+        require(!_isIdUsed[tokenId_], "Attempt to reuse an Id");
         require(tokenId_ > 0, "Zero reserved for integrations");
 
         // mark the Id as used
-        _idUsed[tokenId_] = true;
+        _isIdUsed[tokenId_] = true;
 
         _safeMint(to_, tokenId_);
         _setTokenURI(tokenId_, uri_);
