@@ -53,11 +53,11 @@ contract RetrievalManager is
 
     /**
      * @notice Burns `tokenId`
-     * @dev Must be called just after sending the Asset back
+     * @dev Must be called just after sending the Physical Asset back
      * @param tokenId_ The id of the token to burn in the vault
      */
     function burn(uint256 tokenId_) public onlyRole(OPERATOR_ROLE) {
-        // Only tokens owned by this contract can be burned
+        // only tokens owned by this contract can be burned
         require(_vault.ownerOf(tokenId_) == address(this), "Token not locked");
 
         _vault.burn(tokenId_);
@@ -84,12 +84,18 @@ contract RetrievalManager is
     }
 
     function onERC721Received(
-        address,
+        address caller_,
         address,
         uint256,
         bytes calldata
-    ) external pure returns (bytes4) {
-        return this.onERC721Received.selector;
+    ) external view returns (bytes4) {
+        // only allow receiving through a call to this contract
+        if (caller_ == address(this)) {
+            return this.onERC721Received.selector;
+        }
+
+        // this is going to revert safeTransfer calls (check ERC721)
+        return "";
     }
 
     function _authorizeUpgrade(address newImplementation) internal override onlyRole(UPGRADER_ROLE) {}

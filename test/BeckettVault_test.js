@@ -15,7 +15,7 @@ contract('BeckettVaultCollection', function () {
   });
 
   // check interfaces support
-  shouldSupportInterfaces(['ERC165', 'ERC721', 'ERC721Metadata']);
+  shouldSupportInterfaces(['ERC165', 'ERC721', 'ERC721Metadata', 'AccessControl']);
 
   describe('metadata', () => {
     it('has a name', async () => {
