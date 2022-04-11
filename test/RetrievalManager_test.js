@@ -35,7 +35,35 @@ contract('RetrievalManager', function () {
       );
     });
 
-    it('allows to lock a NFT');
+    it('reverts to lock from non an owner', async () => {
+      const { bob } = await getNamedAccounts();
+
+      const hash = web3.utils.keccak256('hash');
+
+      await expectRevert(this.retrievalManager.lock(firstTokenId, hash, { from: bob }), 'Only owner allowed');
+    });
+
+    it('allows to lock a NFT', async () => {
+      const { deployer } = await getNamedAccounts();
+
+      const hash = web3.utils.keccak256('hash');
+
+      let tx = await this.retrievalManager.lock(firstTokenId, hash);
+
+      // check the TokenLocked event
+      expectEvent(tx, 'TokenLocked', {
+        tokenId: '1',
+        tokenHash: hash,
+        owner: deployer,
+      });
+
+      // check the Transfer event
+      await expectEvent.inTransaction(tx.tx, this.vault, 'Transfer', {
+        tokenId: '1',
+        from: deployer,
+        to: this.retrievalManager.address,
+      });
+    });
   });
 
   describe('upgrade', () => {
