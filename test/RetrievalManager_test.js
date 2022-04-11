@@ -1,0 +1,53 @@
+const BeckettVaultCollection = artifacts.require('BeckettVaultCollection');
+const RetrievalManager = artifacts.require('RetrievalManager');
+
+const { shouldSupportInterfaces } = require('./helpers/SupportsInterface.behavior');
+const { expectRevert, expectEvent, constants } = require('@openzeppelin/test-helpers');
+
+contract('RetrievalManager', function () {
+  beforeEach(async () => {
+    await deployments.fixture(['retrieval_manager']);
+
+    let deployment = await deployments.get('BeckettVaultCollection');
+    this.vault = await BeckettVaultCollection.at(deployment.address);
+
+    deployment = await deployments.get('RetrievalManager');
+    this.retrievalManager = await RetrievalManager.at(deployment.address);
+  });
+
+  // check interfaces support
+  shouldSupportInterfaces(['AccessControl']);
+
+  describe('locking', () => {
+    const sampleUri = 'mytoken.ipfs';
+    const firstTokenId = 1;
+
+    beforeEach(async () => {
+      const { deployer } = await getNamedAccounts();
+      await this.token.safeMint(deployer, firstTokenId, sampleUri);
+    });
+
+    it('it allows to lock a NFT');
+  });
+
+  describe('upgrade', () => {
+    it("can't upgrade with wrong accounts", async () => {
+      const { user } = await getNamedAccounts();
+
+      const UPGRADER_ROLE = web3.utils.keccak256('UPGRADER_ROLE').toLowerCase();
+      const revertMessage = `AccessControl: account ${user.toLowerCase()} is missing role ${UPGRADER_ROLE}`;
+
+      await expectRevert(this.retrievalManager.upgradeTo(constants.ZERO_ADDRESS, { from: user }), revertMessage);
+    });
+
+    it('can upgrade with right account', async () => {
+      const { deployer } = await getNamedAccounts();
+
+      const newImplementation = await BeckettVaultCollection.new(deployer);
+
+      const tx = await this.retrievalManager.upgradeTo(newImplementation.address, { from: deployer });
+
+      expectEvent(tx, 'Upgraded', { implementation: newImplementation.address });
+    });
+  });
+});
