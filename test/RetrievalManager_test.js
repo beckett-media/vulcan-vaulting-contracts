@@ -24,10 +24,18 @@ contract('RetrievalManager', function () {
 
     beforeEach(async () => {
       const { deployer } = await getNamedAccounts();
-      await this.token.safeMint(deployer, firstTokenId, sampleUri);
+      await this.vault.safeMint(deployer, firstTokenId, sampleUri);
     });
 
-    it('it allows to lock a NFT');
+    it('reverts with direct safeTransfers', async () => {
+      const { deployer } = await getNamedAccounts();
+      await expectRevert(
+        this.vault.safeTransferFrom(deployer, retrievalManager.address, firstTokenId),
+        'ERC721: transfer to non ERC721Receiver implementer'
+      );
+    });
+
+    it('allows to lock a NFT');
   });
 
   describe('upgrade', () => {
