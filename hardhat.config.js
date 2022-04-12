@@ -10,10 +10,11 @@ require('hardhat-contract-sizer');
 require('hardhat-deploy');
 require('./tasks/mint');
 require('./tasks/set-token-uri');
+require('./tasks/grant-operator');
 
 require('dotenv').config();
 
-const PRIVATE_KEY = process.env.PRIVATE_KEY;
+const MUMBAI_PRIVATE_KEY_BECKETT = process.env.MUMBAI_PRIVATE_KEY_BECKETT;
 const MUMBAI_RPC_URL = process.env.MUMBAI_RPC_URL;
 
 module.exports = {
@@ -28,7 +29,7 @@ module.exports = {
     },
     mumbai: {
       url: MUMBAI_RPC_URL,
-      accounts: [PRIVATE_KEY],
+      accounts: [MUMBAI_PRIVATE_KEY_BECKETT],
       tags: ['testnet'],
     },
   },

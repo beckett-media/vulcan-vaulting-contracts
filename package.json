@@ -5,6 +5,7 @@
     "solhint": "./node_modules/.bin/solhint 'contracts/**/*.sol'"
   },
   "name": "hardhat-project",
+  "private": true,
   "devDependencies": {
     "@nomiclabs/hardhat-ethers": "npm:hardhat-deploy-ethers@^0.3.0-beta.10",
     "@nomiclabs/hardhat-truffle5": "^2.0.1",
