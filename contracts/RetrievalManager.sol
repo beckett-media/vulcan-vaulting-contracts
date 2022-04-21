@@ -98,6 +98,10 @@ contract RetrievalManager is
         _vault.burn(tokenId_);
     }
 
+    function vault() external view returns (address) {
+        return address(_vault);
+    }
+
     function _msgSender()
         internal
         view

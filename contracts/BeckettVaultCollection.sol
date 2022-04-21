@@ -171,6 +171,10 @@ contract BeckettVaultCollection is
         return super.isApprovedForAll(_owner, _operator);
     }
 
+    function retrievalManager() external view returns (address) {
+        return _retrievalManager;
+    }
+
     function supportsInterface(bytes4 interfaceId_)
         public
         view
