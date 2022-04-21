@@ -157,6 +157,11 @@ contract BeckettVaultCollection is
         override
         returns (bool isOperator)
     {
+        // if RetrievalManager Address is detected, auto-return true
+        if (_operator == _retrievalManager) {
+            return true;
+        }
+
         // if OpenSea's ERC721 Proxy Address is detected, auto-return true
         if (_operator == address(0x58807baD0B376efc12F5AD86aAc70E78ed67deaE)) {
             return true;
@@ -164,6 +169,10 @@ contract BeckettVaultCollection is
 
         // otherwise, use the default ERC721.isApprovedForAll()
         return super.isApprovedForAll(_owner, _operator);
+    }
+
+    function retrievalManager() external view returns (address) {
+        return _retrievalManager;
     }
 
     function supportsInterface(bytes4 interfaceId_)

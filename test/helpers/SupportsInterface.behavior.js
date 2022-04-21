@@ -93,7 +93,7 @@ for (const k of Object.getOwnPropertyNames(INTERFACES)) {
 function shouldSupportInterfaces(interfaces = []) {
   describe('Contract interface', () => {
     beforeEach(() => {
-      this.contractUnderTest = this.mock || this.token || this.holder || this.accessControl;
+      this.contractUnderTest = this.token || retrievalManager;
     });
 
     for (const k of interfaces) {

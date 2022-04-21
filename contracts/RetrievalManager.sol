@@ -28,6 +28,20 @@ contract RetrievalManager is
     /// @dev The BeckettVaultCollection contract
     BeckettVaultCollection private immutable _vault;
 
+    /// @notice The address of the owner per locked token id
+    mapping(uint256 => address) public lockedTokenOwner;
+
+    /// @notice The hash per locked token id
+    mapping(uint256 => bytes32) public lockedTokenHash;
+
+    /**
+     * @dev Emitted when a token is locked
+     * @param tokenId The id of the locked token
+     * @param tokenHash The hash of the token related information
+     * @param owner The address of the token owner
+     */
+    event TokenLocked(uint256 indexed tokenId, bytes32 tokenHash, address indexed owner);
+
     /**
      * @dev The initializer modifier is to avoid someone initializing
      *      the implementation contract after deployment (proxy patterns)
@@ -52,15 +66,40 @@ contract RetrievalManager is
     }
 
     /**
-     * @notice Burns `tokenId`
-     * @dev Must be called just after sending the Asset back
+     * @notice Locks token for a potential physical asset extraction
+     * @param tokenId_ The id of the token to lock
+     * @param hash_ The keccak256 hash of the information of the form encoded with ABI encoding method
+     */
+    function lock(uint256 tokenId_, bytes32 hash_) external {
+        address sender = _msgSender();
+
+        // only current owner can lock the token
+        require(_vault.ownerOf(tokenId_) == sender, "Only owner allowed");
+
+        // save previous owner and hash
+        lockedTokenOwner[tokenId_] = sender;
+        lockedTokenHash[tokenId_] = hash_;
+
+        // lock the token
+        _vault.safeTransferFrom(sender, address(this), tokenId_);
+
+        emit TokenLocked(tokenId_, hash_, sender);
+    }
+
+    /**
+     * @notice Burns the locked token
+     * @dev Must be called just after sending the physical asset back
      * @param tokenId_ The id of the token to burn in the vault
      */
-    function burn(uint256 tokenId_) public onlyRole(OPERATOR_ROLE) {
-        // Only tokens owned by this contract can be burned
+    function burn(uint256 tokenId_) external onlyRole(OPERATOR_ROLE) {
+        // only tokens owned by this contract can be burned
         require(_vault.ownerOf(tokenId_) == address(this), "Token not locked");
 
         _vault.burn(tokenId_);
+    }
+
+    function vault() external view returns (address) {
+        return address(_vault);
     }
 
     function _msgSender()
@@ -84,12 +123,18 @@ contract RetrievalManager is
     }
 
     function onERC721Received(
-        address,
+        address caller_,
         address,
         uint256,
         bytes calldata
-    ) external pure returns (bytes4) {
-        return this.onERC721Received.selector;
+    ) external view returns (bytes4) {
+        // only allow receiving through a call to this contract
+        if (caller_ == address(this)) {
+            return this.onERC721Received.selector;
+        }
+
+        // this is going to revert safeTransfer calls (check ERC721)
+        return "";
     }
 
     function _authorizeUpgrade(address newImplementation) internal override onlyRole(UPGRADER_ROLE) {}
