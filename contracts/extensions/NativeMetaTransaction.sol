@@ -30,14 +30,14 @@ contract NativeMetaTransaction is EIP712Base {
         bytes functionSignature;
     }
 
-    /// @dev Internal to temporary deactivate gasless transfers
-    function _executeMetaTransaction(
+    /// @dev Set internal to temporary deactivate gasless transfers
+    function executeMetaTransaction(
         address userAddress_,
         bytes memory functionSignature_,
         bytes32 r,
         bytes32 s,
         uint8 v
-    ) internal returns (bytes memory) {
+    ) public returns (bytes memory) {
         MetaTransaction memory metaTx = MetaTransaction({
             nonce: _nonces[userAddress_],
             from: userAddress_,
