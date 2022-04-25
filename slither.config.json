@@ -1,5 +1,4 @@
 {
-  "printers_to_run": "human-summary",
   "exclude_informational": false,
   "solc_remaps": ["@openzeppelin/=node_modules/@openzeppelin/", "@chainlink/=node_modules/@chainlink/"],
   "exclude_low": false,
