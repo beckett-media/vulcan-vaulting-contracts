@@ -28,5 +28,5 @@ module.exports = async ({ getNamedAccounts, deployments }) => {
   }
 };
 
-module.exports.tags = ['retrieval_manager'];
+module.exports.tags = ['retrieval_manager', 'decentralized'];
 module.exports.dependencies = ['trusted_forwarder', 'vault_collection'];

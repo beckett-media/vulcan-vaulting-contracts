@@ -8,7 +8,7 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "./extensions/ERC721OnlyRegistry.sol";
 import "./extensions/ERC721URIStorage.sol";
 
-contract BeckettCentralizedRegistry is
+contract BeckettVaultRegistry is
     Initializable,
     ERC721OnlyRegistry,
     ERC721URIStorage,
