@@ -10,16 +10,16 @@ import "@openzeppelin/contracts-upgradeable/utils/StringsUpgradeable.sol";
 abstract contract ERC721OnlyRegistry is Initializable {
     using StringsUpgradeable for uint256;
 
-    // Token name
+    /// @dev Token name
     string private _name;
 
-    // Token symbol
+    /// @dev Token symbol
     string private _symbol;
 
-    // Mapping from token Id to owner Id
+    /// @dev Mapping from token Id to owner Id
     mapping(uint256 => bytes32) private _owners;
 
-    // Mapping owner Id to token count
+    /// @dev Mapping owner Id to token count
     mapping(bytes32 => uint256) private _balances;
 
     /**
@@ -33,39 +33,24 @@ abstract contract ERC721OnlyRegistry is Initializable {
         _symbol = symbol_;
     }
 
-    /**
-     * @dev See {IERC721-balanceOf}.
-     */
     function balanceOf(bytes32 owner) public view virtual returns (uint256) {
         return _balances[owner];
     }
 
-    /**
-     * @dev See {IERC721-ownerOf}.
-     */
     function ownerOf(uint256 tokenId) public view virtual returns (bytes32) {
         bytes32 owner = _owners[tokenId];
         require(owner != bytes32(0), "ERC721: owner query for nonexistent token");
         return owner;
     }
 
-    /**
-     * @dev See {IERC721Metadata-name}.
-     */
     function name() public view virtual returns (string memory) {
         return _name;
     }
 
-    /**
-     * @dev See {IERC721Metadata-symbol}.
-     */
     function symbol() public view virtual returns (string memory) {
         return _symbol;
     }
 
-    /**
-     * @dev See {IERC721Metadata-tokenURI}.
-     */
     function tokenURI(uint256 tokenId) public view virtual returns (string memory) {
         require(_exists(tokenId), "ERC721Metadata: URI query for nonexistent token");
 

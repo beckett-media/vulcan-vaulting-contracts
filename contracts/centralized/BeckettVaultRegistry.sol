@@ -34,6 +34,14 @@ contract BeckettVaultRegistry is
         _setTokenURI(tokenId, uri);
     }
 
+    function transfer(
+        bytes32 from,
+        bytes32 to,
+        uint256 tokenId
+    ) external onlyOwner {
+        _transfer(from, to, tokenId);
+    }
+
     function burn(uint256 tokenId) public onlyOwner {
         _burn(tokenId);
     }
