@@ -45,6 +45,11 @@ module.exports = {
       accounts: [PRIVATE_KEY],
       tags: ['testnet'],
     },
+    'mumbai-staging': {
+      url: MUMBAI_RPC_URL,
+      accounts: [PRIVATE_KEY],
+      tags: ['testnet'],
+    },
     'polygon-staging': {
       chainId: 137,
       url: POLYGON_RPC_URL,
